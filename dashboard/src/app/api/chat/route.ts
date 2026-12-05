@@ -50,7 +50,7 @@ export async function POST(request: NextRequest) {
 
     const sql = neon(databaseUrl);
 
-    const [latestRows, topicsRows, commentsRows] = await Promise.all([
+    const [recentLogsRows, topicsRows, commentsRows] = await Promise.all([
       sql`
         SELECT
           bucket_time,
@@ -72,7 +72,7 @@ export async function POST(request: NextRequest) {
           lead_lag_metrics
         FROM early_warning_logs
         ORDER BY bucket_time DESC
-        LIMIT 1
+        LIMIT 12
       `,
       sql`
         SELECT
@@ -105,12 +105,48 @@ export async function POST(request: NextRequest) {
       `,
     ]);
 
-    const latest = latestRows[0] ?? null;
+    const chronoLogs = [...recentLogsRows].reverse();
+    let lastValidIhsg: number | null = null;
+    let lastValidUsdidr: number | null = null;
+
+    const sanitizedRecent = chronoLogs.map((row) => {
+      const ihsgVal = Number(row.ihsg_close);
+      if (row.ihsg_close != null && Number.isFinite(ihsgVal) && ihsgVal > 0) {
+        lastValidIhsg = ihsgVal;
+      }
+      const fxVal = Number(row.usdidr_close);
+      if (row.usdidr_close != null && Number.isFinite(fxVal) && fxVal > 0) {
+        lastValidUsdidr = fxVal;
+      }
+      return {
+        ...row,
+        ihsg_close: lastValidIhsg ?? ihsgVal,
+        usdidr_close: lastValidUsdidr ?? fxVal,
+      };
+    });
+
+    const latest =
+      sanitizedRecent.length > 0
+        ? sanitizedRecent[sanitizedRecent.length - 1]
+        : null;
+    const prevLog =
+      sanitizedRecent.length > 1
+        ? sanitizedRecent[sanitizedRecent.length - 2]
+        : null;
+
+    const isMarketFlatClosed =
+      latest != null &&
+      prevLog != null &&
+      Math.abs(Number(latest.ihsg_close) - Number(prevLog.ihsg_close)) < 1e-6;
+
+    const ihsgClosedNote = isMarketFlatClosed
+      ? " (Harga penutupan terakhir — Bursa BEI sedang tutup)"
+      : "";
 
     const latestContext = latest
       ? [
           `- Waktu Bucket Terakhir: ${new Date(latest.bucket_time).toLocaleString("id-ID", { timeZone: "Asia/Jakarta" })} WIB`,
-          `- IHSG (^JKSE): ${Number(latest.ihsg_close).toFixed(2)}`,
+          `- IHSG (^JKSE): ${Number(latest.ihsg_close).toFixed(2)}${ihsgClosedNote}`,
           `- Kurs USD/IDR: Rp${Number(latest.usdidr_close).toFixed(0)}`,
           `- Status Peringatan Dini LightGBM: ${warningLabel(latest.warning_level)} (Probabilitas: Normal ${(Number(latest.prob_normal) * 100).toFixed(1)}%, Waspada ${(Number(latest.prob_waspada) * 100).toFixed(1)}%, Siaga ${(Number(latest.prob_siaga) * 100).toFixed(1)}%)`,
           `- Pemicu Fitur Utama (Top Feature Driver): ${latest.top_feature_driver ?? "Tidak tersedia"}`,

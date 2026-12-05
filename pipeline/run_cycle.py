@@ -78,10 +78,37 @@ def infer_latest_warning():
     )
 
     df = df.merge(ihsg, on="bucket_time", how="left").merge(usdidr, on="bucket_time", how="left")
-    df[["ihsg_close", "ihsg_volatility_1h", "usdidr_close", "usdidr_volatility_1h"]] = (
-        df[["ihsg_close", "ihsg_volatility_1h", "usdidr_close", "usdidr_volatility_1h"]].ffill().bfill()
+    df = df.sort_values("bucket_time").reset_index(drop=True)
+
+    for col in ["ihsg_close", "usdidr_close"]:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+        df.loc[df[col] <= 0, col] = np.nan
+
+    market_cols = ["ihsg_close", "ihsg_volatility_1h", "usdidr_close", "usdidr_volatility_1h"]
+    df[market_cols] = df[market_cols].ffill().bfill()
+
+    # Fallback jika seluruh grid 12 jam berada di luar jam bursa (akhir pekan / libur panjang)
+    if df["ihsg_close"].isna().any() and not ihsg.empty:
+        valid_ihsg = ihsg.dropna(subset=["ihsg_close"])
+        valid_ihsg = valid_ihsg[valid_ihsg["ihsg_close"] > 0]
+        if not valid_ihsg.empty:
+            last_ihsg = valid_ihsg.iloc[-1]
+            df["ihsg_close"] = df["ihsg_close"].fillna(float(last_ihsg["ihsg_close"]))
+            vol_val = float(last_ihsg["ihsg_volatility_1h"]) if pd.notna(last_ihsg["ihsg_volatility_1h"]) else 0.0
+            df["ihsg_volatility_1h"] = df["ihsg_volatility_1h"].fillna(vol_val)
+
+    if df["usdidr_close"].isna().any() and not usdidr.empty:
+        valid_fx = usdidr.dropna(subset=["usdidr_close"])
+        valid_fx = valid_fx[valid_fx["usdidr_close"] > 0]
+        if not valid_fx.empty:
+            last_fx = valid_fx.iloc[-1]
+            df["usdidr_close"] = df["usdidr_close"].fillna(float(last_fx["usdidr_close"]))
+            vol_val = float(last_fx["usdidr_volatility_1h"]) if pd.notna(last_fx["usdidr_volatility_1h"]) else 0.0
+            df["usdidr_volatility_1h"] = df["usdidr_volatility_1h"].fillna(vol_val)
+
+    df[["ihsg_return", "usdidr_return", "ihsg_volatility_1h", "usdidr_volatility_1h"]] = (
+        df[["ihsg_return", "usdidr_return", "ihsg_volatility_1h", "usdidr_volatility_1h"]].fillna(0.0)
     )
-    df[["ihsg_return", "usdidr_return"]] = df[["ihsg_return", "usdidr_return"]].fillna(0.0)
     df[["comment_volume", "avg_sentiment_15m", "weighted_sum", "weight_total", "neg_count"]] = (
         df[["comment_volume", "avg_sentiment_15m", "weighted_sum", "weight_total", "neg_count"]].fillna(0.0)
     )

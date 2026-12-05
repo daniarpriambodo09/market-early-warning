@@ -181,7 +181,45 @@ export async function GET(request: NextRequest) {
       negative_ratio: Number(t.negative_ratio),
     }));
 
-    const latestBase = logsRaw.length > 0 ? logsRaw[logsRaw.length - 1] : null;
+    const firstValidIhsg =
+      logsRaw.find(
+        (r) =>
+          r.ihsg_close != null &&
+          Number.isFinite(Number(r.ihsg_close)) &&
+          Number(r.ihsg_close) > 0
+      )?.ihsg_close ?? 0;
+
+    const firstValidUsdidr =
+      logsRaw.find(
+        (r) =>
+          r.usdidr_close != null &&
+          Number.isFinite(Number(r.usdidr_close)) &&
+          Number(r.usdidr_close) > 0
+      )?.usdidr_close ?? 0;
+
+    let lastValidIhsg = Number(firstValidIhsg);
+    let lastValidUsdidr = Number(firstValidUsdidr);
+
+    const sanitizedLogs = logsRaw.map((row) => {
+      const ihsgVal = Number(row.ihsg_close);
+      if (row.ihsg_close != null && Number.isFinite(ihsgVal) && ihsgVal > 0) {
+        lastValidIhsg = ihsgVal;
+      }
+
+      const fxVal = Number(row.usdidr_close);
+      if (row.usdidr_close != null && Number.isFinite(fxVal) && fxVal > 0) {
+        lastValidUsdidr = fxVal;
+      }
+
+      return {
+        ...row,
+        ihsg_close: lastValidIhsg,
+        usdidr_close: lastValidUsdidr,
+      };
+    });
+
+    const latestBase =
+      sanitizedLogs.length > 0 ? sanitizedLogs[sanitizedLogs.length - 1] : null;
     const latest = latestBase
       ? {
           ...latestBase,
@@ -191,7 +229,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       range,
-      logs: logsRaw,
+      logs: sanitizedLogs,
       latest,
       incidents: incidentsRaw,
       topics,

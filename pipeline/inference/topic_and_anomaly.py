@@ -180,6 +180,13 @@ def compute_and_store_anomaly_score(unpooled: bool = False) -> float:
         print("Anomaly Detection: Data early_warning_logs belum cukup (< 20 baris).")
         return 0.0
 
+    for col in ["ihsg_close", "usdidr_close"]:
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+        df.loc[df[col] <= 0, col] = np.nan
+    df[["ihsg_close", "usdidr_close", "ihsg_volatility_1h"]] = (
+        df[["ihsg_close", "usdidr_close", "ihsg_volatility_1h"]].ffill().bfill()
+    )
+
     df["ihsg_return"] = np.log(
         df["ihsg_close"].replace(0, np.nan)
         / df["ihsg_close"].shift(1).replace(0, np.nan)
