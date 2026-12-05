@@ -4,5 +4,14 @@ yfinance
 pandas
 numpy
 psycopg[binary]
+psycopg2-binary
 sqlalchemy
 apscheduler
+onnxruntime
+transformers
+tokenizers
+lightgbm
+scikit-learn
+statsmodels
+feedparser
+requests

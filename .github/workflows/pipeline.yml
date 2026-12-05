@@ -2,12 +2,9 @@ name: Market Early Warning 15m Pipeline
 
 on:
   schedule:
-    # Berjalan otomatis setiap 15 menit (UTC)
     - cron: '*/15 * * * *'
-  # Memungkinkan eksekusi manual langsung dari tab Actions di GitHub
   workflow_dispatch:
 
-# Mencegah penumpukan proses jika siklus sebelumnya masih berjalan
 concurrency:
   group: market-early-warning-pipeline
   cancel-in-progress: false
@@ -26,12 +23,12 @@ jobs:
         with:
           python-version: '3.11'
           cache: 'pip'
-          cache-dependency-path: 'requirements.txt'
+          cache-dependency-path: 'pipeline/requirements.txt'
 
       - name: Install Python dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r pipeline/requirements.txt
 
       - name: Download IndoBERT ONNX Model from Hugging Face
         run: |
