@@ -105,7 +105,27 @@ export async function POST(request: NextRequest) {
       `,
     ]);
 
-    const chronoLogs = [...recentLogsRows].reverse();
+    interface EarlyWarningRow {
+      bucket_time: string;
+      ihsg_close: number | null;
+      usdidr_close: number | null;
+      warning_level: number | null;
+      prob_normal: number | null;
+      prob_waspada: number | null;
+      prob_siaga: number | null;
+      anomaly_score: number | null;
+      top_feature_driver: string | null;
+      weighted_sentiment_1h: number | null;
+      negative_ratio_1h: number | null;
+      ihsg_pred_low: number | null;
+      ihsg_pred_mid: number | null;
+      ihsg_pred_high: number | null;
+      usdidr_pred_low: number | null;
+      usdidr_pred_high: number | null;
+      lead_lag_metrics: unknown;
+    }
+
+    const chronoLogs = [...(recentLogsRows as unknown as EarlyWarningRow[])].reverse();
     let lastValidIhsg: number | null = null;
     let lastValidUsdidr: number | null = null;
 

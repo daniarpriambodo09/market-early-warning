@@ -258,9 +258,8 @@ function CustomChartTooltip({
         <div>
           <div className="font-medium text-slate-600">{pt.fullTime}</div>
           <div
-            className={`text-[10px] font-medium mt-0.5 ${
-              marketActive ? "text-emerald-700" : "text-slate-400"
-            }`}
+            className={`text-[10px] font-medium mt-0.5 ${marketActive ? "text-emerald-700" : "text-slate-400"
+              }`}
           >
             {marketActive ? "Sesi Bursa Aktif" : "Bursa Tutup (Off-Market)"}
           </div>
@@ -512,7 +511,7 @@ export default function DashboardPage() {
               className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#090D16] transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
-              <span>Kembali ke Cerita Sistem</span>
+              <span>Kembali ke HomePage</span>
             </Link>
             <span className="hidden sm:inline-block h-4 w-px bg-[#E2E8F0]" />
             <span className="hidden sm:inline-block text-xs font-medium uppercase tracking-widest text-slate-500">
@@ -588,15 +587,15 @@ export default function DashboardPage() {
                 {(() => {
                   const anom =
                     latest?.anomaly_score !== null &&
-                    latest?.anomaly_score !== undefined
+                      latest?.anomaly_score !== undefined
                       ? Number(latest.anomaly_score)
                       : null;
                   const anomClass =
                     anom !== null && anom >= 70
                       ? "bg-rose-50 border-rose-200 text-rose-700"
                       : anom !== null && anom >= 40
-                      ? "bg-amber-50 border-amber-200 text-amber-700"
-                      : "bg-slate-50 border-slate-200 text-slate-700";
+                        ? "bg-amber-50 border-amber-200 text-amber-700"
+                        : "bg-slate-50 border-slate-200 text-slate-700";
                   return (
                     <span
                       className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold border tabular-nums ${anomClass}`}
@@ -689,11 +688,11 @@ export default function DashboardPage() {
               {loading
                 ? "..."
                 : latest?.ihsg_close
-                ? Number(latest.ihsg_close).toLocaleString("id-ID", {
+                  ? Number(latest.ihsg_close).toLocaleString("id-ID", {
                     minimumFractionDigits: 2,
                     maximumFractionDigits: 2,
                   })
-                : "—"}
+                  : "—"}
             </p>
             <p className="mt-2 text-xs tabular-nums text-slate-500">
               Volatilitas 1H:{" "}
@@ -716,11 +715,11 @@ export default function DashboardPage() {
               {loading
                 ? "..."
                 : latest?.usdidr_close
-                ? `Rp${Number(latest.usdidr_close).toLocaleString("id-ID", {
+                  ? `Rp${Number(latest.usdidr_close).toLocaleString("id-ID", {
                     minimumFractionDigits: 0,
                     maximumFractionDigits: 0,
                   })}`
-                : "—"}
+                  : "—"}
             </p>
             <p className="mt-2 text-xs tabular-nums text-slate-500">
               Volatilitas 1H:{" "}
@@ -743,8 +742,8 @@ export default function DashboardPage() {
               {loading
                 ? "..."
                 : summary
-                ? summary.total_comments.toLocaleString("id-ID")
-                : "0"}
+                  ? summary.total_comments.toLocaleString("id-ID")
+                  : "0"}
             </p>
             <p className="mt-2 text-xs tabular-nums text-slate-500">
               <span className="text-rose-700 font-medium">
@@ -770,8 +769,8 @@ export default function DashboardPage() {
               {loading
                 ? "..."
                 : summary
-                ? `${Number(summary.avg_latency_ms).toFixed(2)} ms`
-                : "—"}
+                  ? `${Number(summary.avg_latency_ms).toFixed(2)} ms`
+                  : "—"}
             </p>
             <p className="mt-2 text-xs tabular-nums text-slate-500">
               119,5 MB · 92,16% Val Acc
@@ -808,11 +807,10 @@ export default function DashboardPage() {
                         key={tab.key}
                         type="button"
                         onClick={() => setRange(tab.key)}
-                        className={`relative px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                          isActive
-                            ? "text-white"
-                            : "text-slate-600 hover:text-[#090D16]"
-                        }`}
+                        className={`relative px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${isActive
+                          ? "text-white"
+                          : "text-slate-600 hover:text-[#090D16]"
+                          }`}
                       >
                         {isActive && (
                           <motion.span
@@ -872,11 +870,10 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setShowIhsg((v) => !v)}
-                className={`inline-flex items-center gap-2 px-2.5 py-1 border transition-opacity cursor-pointer ${
-                  showIhsg
-                    ? "border-[#E2E8F0] bg-[#F8FAFC] text-[#090D16]"
-                    : "border-[#E2E8F0] bg-white text-slate-400 opacity-60"
-                }`}
+                className={`inline-flex items-center gap-2 px-2.5 py-1 border transition-opacity cursor-pointer ${showIhsg
+                  ? "border-[#E2E8F0] bg-[#F8FAFC] text-[#090D16]"
+                  : "border-[#E2E8F0] bg-white text-slate-400 opacity-60"
+                  }`}
               >
                 <span className="h-0.5 w-3.5 bg-[#090D16]" />
                 <span className="font-medium">IHSG (^JKSE)</span>
@@ -885,11 +882,10 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setShowSentiment((v) => !v)}
-                className={`inline-flex items-center gap-2 px-2.5 py-1 border transition-opacity cursor-pointer ${
-                  showSentiment
-                    ? "border-[#E2E8F0] bg-[#F8FAFC] text-[#090D16]"
-                    : "border-[#E2E8F0] bg-white text-slate-400 opacity-60"
-                }`}
+                className={`inline-flex items-center gap-2 px-2.5 py-1 border transition-opacity cursor-pointer ${showSentiment
+                  ? "border-[#E2E8F0] bg-[#F8FAFC] text-[#090D16]"
+                  : "border-[#E2E8F0] bg-white text-slate-400 opacity-60"
+                  }`}
               >
                 <span className="h-2.5 w-2.5 bg-slate-400/50 border border-slate-500" />
                 <span className="font-medium">Sentimen Tertimbang 1J</span>
@@ -1098,19 +1094,17 @@ export default function DashboardPage() {
                       key={inc.bucket_time}
                       type="button"
                       onClick={() => handleSelectIncident(inc)}
-                      className={`w-full text-left py-3 px-2.5 transition-colors cursor-pointer ${
-                        isSelected
-                          ? "bg-slate-100 border-l-2 border-l-[#090D16]"
-                          : "hover:bg-slate-50"
-                      }`}
+                      className={`w-full text-left py-3 px-2.5 transition-colors cursor-pointer ${isSelected
+                        ? "bg-slate-100 border-l-2 border-l-[#090D16]"
+                        : "hover:bg-slate-50"
+                        }`}
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`px-2 py-0.5 text-[10px] font-semibold border ${
-                            isSiaga
-                              ? "bg-rose-50 text-rose-700 border-rose-200"
-                              : "bg-amber-50 text-amber-700 border-amber-200"
-                          }`}
+                          className={`px-2 py-0.5 text-[10px] font-semibold border ${isSiaga
+                            ? "bg-rose-50 text-rose-700 border-rose-200"
+                            : "bg-amber-50 text-amber-700 border-amber-200"
+                            }`}
                         >
                           {isSiaga ? "SIAGA GEJOLAK" : "WASPADA"}
                         </span>
@@ -1481,11 +1475,10 @@ export default function DashboardPage() {
 
               {latest?.lead_lag_metrics && (
                 <span
-                  className={`px-2.5 py-1 text-[11px] font-semibold border tabular-nums ${
-                    latest.lead_lag_metrics.is_significant
-                      ? "bg-emerald-50 border-emerald-200 text-emerald-700"
-                      : "bg-slate-50 border-slate-200 text-slate-700"
-                  }`}
+                  className={`px-2.5 py-1 text-[11px] font-semibold border tabular-nums ${latest.lead_lag_metrics.is_significant
+                    ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                    : "bg-slate-50 border-slate-200 text-slate-700"
+                    }`}
                 >
                   Granger p ={" "}
                   {Number(latest.lead_lag_metrics.granger_p_value).toFixed(4)}{" "}
@@ -1650,8 +1643,8 @@ export default function DashboardPage() {
                   negPct >= 60
                     ? "bg-rose-600"
                     : negPct >= 40
-                    ? "bg-amber-500"
-                    : "bg-emerald-600";
+                      ? "bg-amber-500"
+                      : "bg-emerald-600";
                 return (
                   <div
                     key={topic.topic_cluster}
@@ -1724,11 +1717,10 @@ export default function DashboardPage() {
                       key={tab.key}
                       type="button"
                       onClick={() => setActiveSource(tab.key)}
-                      className={`relative px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                        isActive
-                          ? "text-white"
-                          : "text-slate-600 hover:text-[#090D16]"
-                      }`}
+                      className={`relative px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${isActive
+                        ? "text-white"
+                        : "text-slate-600 hover:text-[#090D16]"
+                        }`}
                     >
                       {isActive && (
                         <motion.span
@@ -1752,11 +1744,10 @@ export default function DashboardPage() {
                       key={String(tab.key)}
                       type="button"
                       onClick={() => setActiveFilter(tab.key)}
-                      className={`relative px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                        isActive
-                          ? "text-white"
-                          : "text-slate-600 hover:text-[#090D16]"
-                      }`}
+                      className={`relative px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${isActive
+                        ? "text-white"
+                        : "text-slate-600 hover:text-[#090D16]"
+                        }`}
                     >
                       {isActive && (
                         <motion.span
