@@ -1,0 +1,27 @@
+{
+  "feature_cols": [
+    "ihsg_close",
+    "ihsg_return",
+    "ihsg_volatility_1h",
+    "usdidr_close",
+    "usdidr_return",
+    "usdidr_volatility_1h",
+    "hour_utc",
+    "day_of_week",
+    "comment_volume_4h",
+    "avg_sentiment_15m",
+    "weighted_sentiment_1h",
+    "negative_ratio_1h"
+  ],
+  "thresholds": {
+    "q_waspada": 0.570522389000045,
+    "q_siaga": 1.7060882577425376
+  },
+  "metrics": {
+    "cv_macro_f1_market_only": 0.5376,
+    "cv_macro_f1_multimodal": 0.5307,
+    "cv_alert_recall_market_only": 0.6713,
+    "cv_alert_recall_multimodal": 0.6498,
+    "oof_macro_roc_auc": 0.7129
+  }
+}

@@ -1,0 +1,47 @@
+name: Market Early Warning 15m Pipeline
+
+on:
+  schedule:
+    # Berjalan otomatis setiap 15 menit (UTC)
+    - cron: '*/15 * * * *'
+  # Memungkinkan eksekusi manual langsung dari tab Actions di GitHub
+  workflow_dispatch:
+
+# Mencegah penumpukan proses jika siklus sebelumnya masih berjalan
+concurrency:
+  group: market-early-warning-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run-inference-cycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: 'requirements.txt'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Download IndoBERT ONNX Model from Hugging Face
+        run: |
+          mkdir -p ml_training/models/indobert_onnx_int8
+          curl -fL -o ml_training/models/indobert_onnx_int8/model_quantized.onnx "https://huggingface.co/untuksemua0309/indobert-economic-sentiment-onnx/resolve/main/model_quantized.onnx"
+
+      - name: Execute 15-Minute Micro-Batch Cycle
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          TZ: Asia/Jakarta
+        run: |
+          python -m pipeline.run_cycle

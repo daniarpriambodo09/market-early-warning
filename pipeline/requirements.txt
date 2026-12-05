@@ -1,0 +1,8 @@
+google-api-python-client
+python-dotenv
+yfinance
+pandas
+numpy
+psycopg[binary]
+sqlalchemy
+apscheduler
