@@ -38,7 +38,13 @@ jobs:
       - name: Execute 15-Minute Micro-Batch Cycle
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL_UNPOOLED: ${{ secrets.DATABASE_URL }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
           TZ: Asia/Jakarta
         run: |
+          cat <<EOF > .env
+          DATABASE_URL="${DATABASE_URL}"
+          DATABASE_URL_UNPOOLED="${DATABASE_URL}"
+          YOUTUBE_API_KEY="${YOUTUBE_API_KEY}"
+          EOF
           python -m pipeline.run_cycle
